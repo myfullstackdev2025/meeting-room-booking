@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - RoomBook</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="bg-gray-50">
+    <!-- Navbar -->
+    <div id="navbar-container"></div>
+
+    <div class="container mx-auto px-4 py-8">
+        <!-- Header -->
+        <div class="mb-8">
+            <h1 class="text-3xl font-bold text-gray-800">Admin Dashboard</h1>
+            <p class="text-gray-600">Kelola ruangan dan permintaan booking</p>
+        </div>
+
+        <!-- Stats Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+            <!-- Total Rooms -->
+            <div class="bg-white rounded-xl shadow p-6">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-gray-500 text-sm">Total Ruangan</p>
+                        <h3 class="text-2xl font-bold text-gray-800" id="total-rooms">0</h3>
+                    </div>
+                    <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
+                        <i class="fas fa-door-open text-blue-600 text-xl"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Total Bookings -->
+            <div class="bg-white rounded-xl shadow p-6">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-gray-500 text-sm">Total Booking</p>
+                        <h3 class="text-2xl font-bold text-gray-800" id="total-bookings">0</h3>
+                    </div>
+                    <div class="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center">
+                        <i class="fas fa-calendar-check text-green-600 text-xl"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Pending Requests -->
+            <div class="bg-white rounded-xl shadow p-6">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-gray-500 text-sm">Pending</p>
+                        <h3 class="text-2xl font-bold text-gray-800" id="pending-requests">0</h3>
+                    </div>
+                    <div class="w-12 h-12 bg-yellow-100 rounded-lg flex items-center justify-center">
+                        <i class="fas fa-clock text-yellow-600 text-xl"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Approved Bookings -->
+            <div class="bg-white rounded-xl shadow p-6">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-gray-500 text-sm">Disetujui</p>
+                        <h3 class="text-2xl font-bold text-gray-800" id="approved-bookings">0</h3>
+                    </div>
+                    <div class="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center">
+                        <i class="fas fa-check-circle text-purple-600 text-xl"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="flex flex-wrap gap-4 mb-8">
+            <a href="../pages/rooms.html" class="bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700 font-medium">
+                <i class="fas fa-eye mr-2"></i>Lihat Semua Ruangan
+            </a>
+            <button onclick="showAddRoomModal()" class="bg-green-600 text-white px-6 py-3 rounded-lg hover:bg-green-700 font-medium">
+                <i class="fas fa-plus mr-2"></i>Tambah Ruangan Baru
+            </button>
+        </div>
+
+        <!-- Pending Requests Table -->
+        <div class="bg-white rounded-xl shadow overflow-hidden mb-8">
+            <div class="px-6 py-4 border-b">
+                <h2 class="text-xl font-bold text-gray-800">Permintaan Booking Pending</h2>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="min-w-full divide-y divide-gray-200">
+                    <thead class="bg-gray-50">
+                        <tr>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">ID</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Nama</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Ruang</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Tanggal</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Waktu</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Status</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody id="pending-requests-table" class="divide-y divide-gray-200">
+                        <!-- Data akan di-load via JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- All Bookings Table -->
+        <div class="bg-white rounded-xl shadow overflow-hidden">
+            <div class="px-6 py-4 border-b">
+                <h2 class="text-xl font-bold text-gray-800">Semua Booking</h2>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="min-w-full divide-y divide-gray-200">
+                    <thead class="bg-gray-50">
+                        <tr>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">ID</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Nama</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Ruang</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Tanggal</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Waktu</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="all-bookings-table" class="divide-y divide-gray-200">
+                        <!-- Data akan di-load via JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Room Modal -->
+    <div id="add-room-modal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50 p-4">
+        <div class="bg-white rounded-xl shadow-lg max-w-md w-full">
+            <div class="px-6 py-4 border-b">
+                <h3 class="text-xl font-bold text-gray-800">Tambah Ruangan Baru</h3>
+            </div>
+            <form id="add-room-form" class="p-6">
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-gray-700 mb-2">Nama Ruangan</label>
+                        <input type="text" required class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                    </div>
+                    <div>
+                        <label class="block text-gray-700 mb-2">Kapasitas</label>
+                        <input type="number" required class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                    </div>
+                    <div>
+                        <label class="block text-gray-700 mb-2">Harga per Jam</label>
+                        <input type="text" required placeholder="Rp 500.000/jam" class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                    </div>
+                </div>
+                <div class="flex justify-end space-x-4 mt-6">
+                    <button type="button" onclick="hideAddRoomModal()" class="px-6 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">
+                        Batal
+                    </button>
+                    <button type="submit" class="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700">
+                        Simpan
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <div id="footer-container"></div>
+
+    <!-- Scripts -->
+    <script type="module">
+        import { loadComponent } from '../js/main.js';
+        import { getAllBookings, getRooms, updateBookingStatus } from '../js/data.js';
+        import { isAdmin } from '../js/auth.js';
+        import { showNotification } from '../js/main.js';
+        
+        // Check admin access
+        if (!isAdmin()) {
+            window.location.href = '../index.html';
+        }
+        
+        // Load komponen
+        loadComponent('navbar', 'navbar-container');
+        loadComponent('footer', 'footer-container');
+        
+        // Load dashboard data
+        document.addEventListener('DOMContentLoaded', () => {
+            loadDashboardData();
+            loadPendingRequests();
+            loadAllBookings();
+        });
+        
+        function loadDashboardData() {
+            const rooms = getRooms();
+            const bookings = getAllBookings();
+            
+            // Update stats
+            document.getElementById('total-rooms').textContent = rooms.length;
+            document.getElementById('total-bookings').textContent = bookings.length;
+            document.getElementById('pending-requests').textContent = bookings.filter(b => b.status === 'pending').length;
+            document.getElementById('approved-bookings').textContent = bookings.filter(b => b.status === 'approved').length;
+        }
+        
+        function loadPendingRequests() {
+            const bookings = getAllBookings().filter(b => b.status === 'pending');
+            const table = document.getElementById('pending-requests-table');
+            table.innerHTML = '';
+            
+            bookings.forEach(booking => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td class="px-6 py-4 text-sm text-gray-800">#${booking.id}</td>
+                    <td class="px-6 py-4 text-sm text-gray-800">${booking.userName}</td>
+                    <td class="px-6 py-4 text-sm text-gray-800">${booking.roomName}</td>
+                    <td class="px-6 py-4 text-sm text-gray-800">${new Date(booking.date).toLocaleDateString('id-ID')}</td>
+                    <td class="px-6 py-4 text-sm text-gray-800">${booking.time}</td>
+                    <td class="px-6 py-4">
+                        <span class="px-3 py-1 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800">
+                            Pending
+                        </span>
+                    </td>
+                    <td class="px-6 py-4 text-sm space-x-2">
+                        <button onclick="approveBooking(${booking.id})" class="text-green-600 hover:text-green-800">
+                            <i class="fas fa-check"></i>
+                        </button>
+                        <button onclick="rejectBooking(${booking.id})" class="text-red-600 hover:text-red-800">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </td>
+                `;
+                table.appendChild(row);
+            });
+        }
+        
+        function loadAllBookings() {
+            const bookings = getAllBookings();
+            const table = document.getElementById('all-bookings-table');
+            table.innerHTML = '';
+            
+            bookings.forEach(booking => {
+                const statusColors = {
+                    pending: 'bg-yellow-100 text-yellow-800',
+                    approved: 'bg-green-100 text-green-800',
+                    rejected: 'bg-red-100 text-red-800'
+                };
+                
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td class="px-6 py-4 text-sm text-gray-800">#${booking.id}</td>
+                    <td class="px-6 py-4 text-sm text-gray-800">${booking.userName}</td>
+                    <td class="px-6 py-4 text-sm text-gray-800">${booking.roomName}</td>
+                    <td class="px-6 py-4 text-sm text-gray-800">${new Date(booking.date).toLocaleDateString('id-ID')}</td>
+                    <td class="px-6 py-4 text-sm text-gray-800">${booking.time}</td>
+                    <td class="px-6 py-4">
+                        <span class="px-3 py-1 rounded-full text-xs font-medium ${statusColors[booking.status]}">
+                            ${booking.status === 'pending' ? 'Pending' : 
+                              booking.status === 'approved' ? 'Disetujui' : 'Ditolak'}
+                        </span>
+                    </td>
+                `;
+                table.appendChild(row);
+            });
+        }
+        
+        // Tambahkan fungsi ke window untuk bisa diakses dari onclick
+        window.approveBooking = function(id) {
+            if (updateBookingStatus(id, 'approved')) {
+                showNotification('Booking disetujui!', 'success');
+                loadDashboardData();
+                loadPendingRequests();
+                loadAllBookings();
+            }
+        };
+        
+        window.rejectBooking = function(id) {
+            if (updateBookingStatus(id, 'rejected')) {
+                showNotification('Booking ditolak!', 'success');
+                loadDashboardData();
+                loadPendingRequests();
+                loadAllBookings();
+            }
+        };
+        
+        window.showAddRoomModal = function() {
+            document.getElementById('add-room-modal').classList.remove('hidden');
+            document.getElementById('add-room-modal').classList.add('flex');
+        };
+        
+        window.hideAddRoomModal = function() {
+            document.getElementById('add-room-modal').classList.add('hidden');
+            document.getElementById('add-room-modal').classList.remove('flex');
+        };
+        
+        // Handle add room form
+        document.getElementById('add-room-form')?.addEventListener('submit', function(e) {
+            e.preventDefault();
+            // Implementasi tambah ruangan
+            showNotification('Fitur tambah ruangan dalam pengembangan!', 'info');
+            hideAddRoomModal();
+        });
+    </script>
+</body>
+</html>
